@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Anatomy Atlas - Interactive Human Anatomy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=JetBrains+Mono:wght@300;400;500;600&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f0e7d2;
+    --paper-2:#e8dfc7;
+    --paper-3:#ddd1b3;
+    --ink:#1a1612;
+    --ink-2:#3a3128;
+    --stone:#6a5d4a;
+    --oxblood:#8a2a1f;
+    --oxblood-2:#a83a2a;
+    --gold:#9a7733;
+    --rule:#3a3128;
+    --shadow: 0 1px 0 rgba(26,22,18,.08), 0 30px 60px -30px rgba(26,22,18,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    color:var(--ink);
+    background:var(--paper);
+    font-family:'Spectral', Georgia, serif;
+    font-weight:400;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 22% 18%, rgba(154,119,51,.05), transparent 55%),
+      radial-gradient(circle at 78% 82%, rgba(138,42,31,.04), transparent 55%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.18  0 0 0 0 0.14  0 0 0 0 0.10  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Top masthead */
+  .masthead{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    padding:14px 28px 12px;
+    border-bottom:1px solid var(--ink);
+    position:relative;
+  }
+  .masthead::after{
+    content:""; position:absolute; left:28px; right:28px; bottom:6px; height:1px;
+    background:var(--ink); opacity:.4;
+  }
+  .meta-left, .meta-right{
+    font-family:'JetBrains Mono', ui-monospace, monospace;
+    font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase;
+    color:var(--ink-2);
+  }
+  .meta-right{text-align:right}
+  .meta-row{display:flex;gap:14px}
+  .meta-right .meta-row{justify-content:flex-end}
+  .meta-row span b{color:var(--ink);font-weight:600}
+  .title{
+    text-align:center; line-height:.95;
+    font-family:'Fraunces', 'Times New Roman', serif;
+    font-weight:600; font-style:italic;
+    font-size:34px; letter-spacing:-0.5px;
+    font-variation-settings: "opsz" 144;
+  }
+  .title small{
+    display:block; margin-top:6px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:9.5px; letter-spacing:3.5px; text-transform:uppercase;
+    font-style:normal; color:var(--ink-2); font-weight:500;
+  }
+
+  /* Main editorial grid */
+  .atlas{
+    height:100vh;
+    display:grid;
+    grid-template-rows: 78px 1fr 36px;
+  }
+  .body{
+    display:grid;
+    grid-template-columns: 280px 1fr 360px;
+    border-bottom:1px solid var(--ink);
+    overflow:hidden;
+  }
+  .col{overflow:auto;position:relative}
+  .col.left{border-right:1px solid var(--ink)}
+  .col.right{border-left:1px solid var(--ink)}
+
+  /* Bottom strip */
+  .footstrip{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 28px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase;
+    color:var(--ink-2);
+  }
+  .foot-nav{display:flex;gap:6px;align-items:center}
+  .foot-nav b{color:var(--ink);font-weight:600}
+  .foot-nav .pg{
+    padding:3px 9px; border:1px solid var(--ink); border-radius:0;
+    background:transparent; cursor:pointer; font:inherit; color:var(--ink);
+    letter-spacing:1.4px; text-transform:uppercase;
+  }
+  .foot-nav .pg:hover{background:var(--ink);color:var(--paper)}
+
+  /* Left rail: specimens */
+  .rail-header{
+    padding:18px 22px 10px;
+    display:flex; align-items:baseline; justify-content:space-between;
+    border-bottom:1px solid var(--ink);
+  }
+  .rail-header h2{
+    font-family:'Fraunces',serif; font-weight:600; font-style:italic;
+    font-size:17px; margin:0;
+  }
+  .rail-header .num{
+    font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:1.4px; text-transform:uppercase; color:var(--ink-2);
+  }
+  .specimens{padding:8px 0 24px}
+  .specimen{
+    width:100%;
+    display:grid;
+    grid-template-columns: 56px 1fr auto;
+    gap:0;
+    align-items:stretch;
+    padding:16px 22px;
+    border:none; background:transparent;
+    border-bottom:1px solid rgba(26,22,18,.18);
+    cursor:pointer; text-align:left;
+    color:var(--ink); font-family:inherit;
+    transition:background .2s ease;
+    position:relative;
+  }
+  .specimen:hover{background:rgba(26,22,18,.04)}
+  .specimen.active{background:var(--ink);color:var(--paper)}
+  .specimen.active .roman{color:var(--paper)}
+  .specimen.active .sub, .specimen.active .tag{color:var(--paper-2);opacity:.85}
+  .specimen .roman{
+    font-family:'Fraunces',serif; font-weight:300;
+    font-size:38px; line-height:.9; color:var(--oxblood);
+    font-variation-settings:"opsz" 144;
+  }
+  .specimen .info .name{
+    font-family:'Fraunces',serif; font-weight:600;
+    font-size:16px; letter-spacing:-.1px; margin:0 0 4px;
+  }
+  .specimen .info .sub{
+    font-family:'JetBrains Mono',monospace; font-size:9.5px;
+    letter-spacing:1.4px; text-transform:uppercase; color:var(--stone);
+  }
+  .specimen .tag{
+    align-self:flex-start;
+    font-family:'JetBrains Mono',monospace; font-size:9px;
+    letter-spacing:1.2px; text-transform:uppercase; color:var(--stone);
+    border:1px solid currentColor; padding:2px 6px;
+  }
+  .specimen.active::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:var(--oxblood);
+  }
+
+  /* Tool block under specimens */
+  .toolblock{
+    padding:18px 22px;
+    border-top:1px solid var(--ink);
+    border-bottom:1px solid var(--ink);
+    background:var(--paper-2);
+  }
+  .toolblock h3{
+    font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:1.6px; text-transform:uppercase; color:var(--ink-2);
+    margin:0 0 12px; font-weight:500;
+  }
+  .toolgrid{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--ink)}
+  .tool{
+    border:none; background:var(--paper-2);
+    border-right:1px solid var(--ink); border-bottom:1px solid var(--ink);
+    margin:-1px -1px 0 0;
+    padding:11px 8px; cursor:pointer;
+    font-family:'JetBrains Mono',monospace; font-size:9.5px;
+    letter-spacing:1.2px; text-transform:uppercase; color:var(--ink);
+    transition:all .15s ease;
+  }
+  .tool:hover{background:var(--paper-3)}
+  .tool.on{background:var(--ink); color:var(--paper)}
+  .tool .glyph{display:block; font-size:14px; margin-bottom:4px; font-family:'Fraunces',serif; font-weight:600}
+
+  .knob{margin-top:14px}
+  .knob label{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'JetBrains Mono',monospace; font-size:9.5px;
+    letter-spacing:1.4px; text-transform:uppercase; color:var(--ink-2);
+    margin-bottom:6px;
+  }
+  .knob label b{color:var(--oxblood);font-weight:600}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:1px;
+    background:var(--ink); outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none; width:11px; height:11px;
+    background:var(--oxblood); cursor:pointer; border-radius:0;
+    border:1px solid var(--ink);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:11px; height:11px; background:var(--oxblood); cursor:pointer;
+    border-radius:0; border:1px solid var(--ink);
+  }
+
+  /* Center: viewport */
+  .stage{
+    position:relative; height:100%;
+    background:
+      radial-gradient(60% 50% at 50% 40%, #2a2520, #15110d 70%, #0d0a07);
+    overflow:hidden;
+  }
+  .stage::before{
+    content:""; position:absolute; inset:14px;
+    border:1px solid rgba(240,231,210,.25);
+    pointer-events:none;
+  }
+  .stage::after{
+    content:""; position:absolute; inset:18px;
+    border:1px solid rgba(138,42,31,.35);
+    pointer-events:none;
+  }
+  #canvas{display:block; width:100%; height:100%}
+  #annoSvg{
+    position:absolute; inset:0; pointer-events:none;
+    width:100%; height:100%;
+  }
+  .corner{
+    position:absolute; color:rgba(240,231,210,.75);
+    font-family:'JetBrains Mono',monospace; font-size:9.5px;
+    letter-spacing:1.6px; text-transform:uppercase;
+    pointer-events:none;
+  }
+  .corner.tl{top:26px;left:30px}
+  .corner.tr{top:26px;right:30px; text-align:right}
+  .corner.bl{bottom:26px;left:30px}
+  .corner.br{bottom:26px;right:30px; text-align:right}
+  .corner b{color:#f0e7d2;font-weight:500}
+  .corner .big{
+    display:block; font-family:'Fraunces',serif; font-style:italic;
+    font-size:26px; letter-spacing:-.5px; color:#f0e7d2;
+    line-height:1; margin-bottom:6px; font-weight:600;
+  }
+
+  /* Center crosshair */
+  .crosshair{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:14px; height:14px; pointer-events:none; opacity:.35;
+  }
+  .crosshair::before, .crosshair::after{
+    content:""; position:absolute; background:#f0e7d2;
+  }
+  .crosshair::before{left:50%; top:0; bottom:0; width:1px; transform:translateX(-50%)}
+  .crosshair::after{top:50%; left:0; right:0; height:1px; transform:translateY(-50%)}
+
+  /* Loader */
+  .loader{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:#15110d; z-index:10;
+    transition:opacity .5s ease;
+  }
+  .loader.hidden{opacity:0; pointer-events:none}
+  .loader-inner{text-align:center; color:#f0e7d2}
+  .loader-title{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:600;
+    font-size:22px; margin-bottom:6px;
+  }
+  .loader-sub{
+    font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:2px; text-transform:uppercase; color:#9a8a6e;
+    margin-bottom:18px;
+  }
+  .loader-bar{width:200px; height:1px; background:#3a2f24; margin:0 auto; overflow:hidden}
+  .loader-bar i{display:block; height:100%; width:0; background:var(--oxblood-2)}
+  .loader-pct{
+    font-family:'JetBrains Mono',monospace; font-size:9.5px;
+    letter-spacing:1.5px; margin-top:8px; color:#9a8a6e;
+  }
+
+  /* Right rail */
+  .plate-hd{
+    padding:18px 22px 14px;
+    border-bottom:1px solid var(--ink);
+  }
+  .plate-hd .num{
+    font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:1.6px; text-transform:uppercase; color:var(--oxblood);
+    margin-bottom:6px;
+  }
+  .plate-hd h1{
+    font-family:'Fraunces',serif; font-weight:600; font-style:italic;
+    font-size:26px; line-height:1.05; margin:0 0 6px; letter-spacing:-.4px;
+  }
+  .plate-hd .latin{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:400;
+    font-size:13px; color:var(--stone);
+  }
+
+  .lede{
+    padding:18px 22px;
+    font-family:'Spectral',serif; font-size:13.5px; line-height:1.65;
+    color:var(--ink-2); text-align:justify; hyphens:auto;
+    border-bottom:1px solid var(--ink);
+  }
+  .lede::first-letter{
+    font-family:'Fraunces',serif; font-weight:600;
+    font-size:42px; line-height:.8; float:left;
+    margin:6px 8px -2px 0; color:var(--oxblood);
+  }
+
+  .keyplate{
+    padding:18px 22px;
+    border-bottom:1px solid var(--ink);
+  }
+  .keyplate h3{
+    font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:1.6px; text-transform:uppercase; color:var(--ink-2);
+    margin:0 0 14px; font-weight:500;
+    display:flex; justify-content:space-between;
+  }
+  .keyplate h3 span{color:var(--oxblood)}
+  .anno-list{display:flex; flex-direction:column}
+  .anno-row{
+    display:grid; grid-template-columns:28px 1fr auto; gap:10px;
+    align-items:baseline;
+    padding:8px 0; border-bottom:1px dashed rgba(26,22,18,.25);
+    cursor:pointer; transition:color .15s ease;
+  }
+  .anno-row:last-child{border-bottom:none}
+  .anno-row:hover{color:var(--oxblood)}
+  .anno-row.active .num{background:var(--oxblood);color:var(--paper)}
+  .anno-row .num{
+    font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600;
+    width:22px; height:22px; display:grid; place-items:center;
+    border:1px solid var(--ink); border-radius:50%;
+    transition:all .15s ease;
+  }
+  .anno-row .name{
+    font-family:'Fraunces',serif; font-weight:600; font-size:14px;
+  }
+  .anno-row .lat{
+    font-family:'Fraunces',serif; font-style:italic; font-size:11px;
+    color:var(--stone); white-space:nowrap;
+  }
+
+  .facts-plate{padding:18px 22px}
+  .facts-plate h3{
+    font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:1.6px; text-transform:uppercase; color:var(--ink-2);
+    margin:0 0 14px; font-weight:500;
+  }
+  .fact-row{
+    display:grid; grid-template-columns: 90px 1fr; gap:14px;
+    padding:10px 0; border-top:1px solid rgba(26,22,18,.2);
+    font-size:12.5px; line-height:1.5;
+  }
+  .fact-row:first-of-type{border-top:1px solid var(--ink)}
+  .fact-row .k{
+    font-family:'JetBrains Mono',monospace; font-size:9.5px;
+    letter-spacing:1.4px; text-transform:uppercase; color:var(--stone);
+    padding-top:2px;
+  }
+  .fact-row .v b{font-family:'Fraunces',serif;font-weight:600}
+
+  /* Annotation SVG */
+  #annoSvg{pointer-events:none}
+  #annoSvg .anno-pt{pointer-events:all; cursor:pointer}
+  .anno-pt circle{transition:fill .15s ease, r .15s ease}
+  .anno-num{
+    fill:#f0e7d2;
+    font-family:'JetBrains Mono', monospace;
+    font-size:9.5px; font-weight:500; letter-spacing:.5px;
+    pointer-events:none;
+  }
+  .anno-num.hot{fill:var(--paper)}
+  .anno-leader{stroke:var(--oxblood-2); stroke-width:1.2; fill:none}
+  .anno-card{
+    fill:var(--oxblood); stroke:#f0e7d2; stroke-width:.8;
+  }
+  .anno-lbl-name{
+    fill:#f0e7d2;
+    font-family:'Fraunces', serif; font-weight:600; font-style:italic;
+    font-size:13px;
+  }
+  .anno-lbl-sub{
+    fill:rgba(240,231,210,.75);
+    font-family:'JetBrains Mono', monospace;
+    font-size:9px; letter-spacing:1.2px; text-transform:uppercase;
+  }
+
+  /* Hide footer on small */
+  @media (max-width:1100px){
+    .body{grid-template-columns: 230px 1fr 320px}
+    .specimen .tag{display:none}
+  }
+  @media (max-width:880px){
+    .atlas{grid-template-rows:78px auto 1fr 36px}
+    .body{grid-template-columns:1fr; grid-template-rows:auto 1fr auto; max-height:none}
+    .col.left, .col.right{max-height:220px; border:none; border-top:1px solid var(--ink)}
+  }
+
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:rgba(26,22,18,.25)}
+  ::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<div class="atlas">
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="meta-left">
+      <div class="meta-row"><span>Vol. <b>1</b></span><span>Edition <b>2026</b></span></div>
+      <div class="meta-row" style="margin-top:4px"><span>Study Edition</span></div>
+    </div>
+    <div class="title">
+      Anatomy Atlas
+      <small>An Interactive Guide to Human Anatomy</small>
+    </div>
+    <div class="meta-right">
+      <div class="meta-row"><span>Page</span><span><b id="folioNum">II</b> of III</span></div>
+      <div class="meta-row" style="margin-top:4px"><span id="clockTime">--:--:--</span><span>UTC</span></div>
+    </div>
+  </header>
+
+  <div class="body">
+    <!-- LEFT: SPECIMENS -->
+    <div class="col left">
+      <div class="rail-header">
+        <h2>Specimens</h2>
+        <span class="num">III Plates</span>
+      </div>
+      <div class="specimens" id="specimens">
+        <button class="specimen" data-id="male">
+          <span class="roman">I</span>
+          <span class="info">
+            <span class="name">Male Skeleton</span>
+            <span class="sub">Full body, adult male</span>
+          </span>
+          <span class="tag">206</span>
+        </button>
+        <button class="specimen active" data-id="female">
+          <span class="roman">II</span>
+          <span class="info">
+            <span class="name">Female Skeleton</span>
+            <span class="sub">Full body, adult female</span>
+          </span>
+          <span class="tag">206</span>
+        </button>
+        <button class="specimen" data-id="skull">
+          <span class="roman">III</span>
+          <span class="info">
+            <span class="name">Human Skull</span>
+            <span class="sub">Detailed cranial study</span>
+          </span>
+          <span class="tag">22</span>
+        </button>
+      </div>
+      <div class="toolblock">
+        <h3>Controls</h3>
+        <div class="toolgrid">
+          <button class="tool on" id="tRotate"><span class="glyph">↻</span>Rotate</button>
+          <button class="tool" id="tWire"><span class="glyph">⌗</span>Wire</button>
+          <button class="tool on" id="tAnno"><span class="glyph">·¹</span>Labels</button>
+          <button class="tool" id="tBone"><span class="glyph">◐</span>Bone Tint</button>
+        </div>
+        <button class="tool" id="tReset" style="width:100%;margin-top:8px;border:1px solid var(--ink)"><span class="glyph">⌖</span>Reset View</button>
+        <div class="knob">
+          <label>Speed <b id="spdVal">1.0×</b></label>
+          <input type="range" id="spd" min="0" max="30" value="10" />
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: STAGE -->
+    <div class="col" style="overflow:hidden">
+      <div class="stage" id="stage">
+        <canvas id="canvas"></canvas>
+        <svg id="annoSvg" preserveAspectRatio="none"></svg>
+        <div class="crosshair"></div>
+        <div class="corner tl">
+          <span class="big" id="cornerTitle">Female Skeleton</span>
+          Plate <b id="cornerPlate">II</b> · Full body view
+        </div>
+        <div class="corner tr">
+          <span class="big" style="font-size:14px" id="cornerLatin">Adult female anatomy</span>
+          Edition · <b>2026</b>
+        </div>
+        <div class="corner bl" style="display:flex; align-items:center; gap:14px">
+          <span>Cam · <b id="camPos">0.0, 0.0, 0.0</b></span>
+          <svg width="42" height="42" viewBox="-20 -20 40 40" style="opacity:.85">
+            <line id="axX" x1="0" y1="0" x2="14" y2="0" stroke="#c44" stroke-width="1.5"/>
+            <line id="axY" x1="0" y1="0" x2="0" y2="-14" stroke="#4c4" stroke-width="1.5"/>
+            <line id="axZ" x1="0" y1="0" x2="0" y2="14" stroke="#48c" stroke-width="1.5"/>
+            <text id="axXl" x="16" y="3" fill="#c44" font-size="7" font-family="JetBrains Mono">X</text>
+            <text id="axYl" x="-3" y="-15" fill="#4c4" font-size="7" font-family="JetBrains Mono">Y</text>
+            <text id="axZl" x="-3" y="20" fill="#48c" font-size="7" font-family="JetBrains Mono">Z</text>
+          </svg>
+        </div>
+        <div class="corner br">
+          <b id="fps">--</b> fps · <b id="meshCount">0</b> meshes
+        </div>
+        <button id="backPill" style="
+          position:absolute; top:50%; left:50%; transform:translate(-50%, -200px);
+          display:none; pointer-events:all;
+          background:rgba(15,12,9,.85); color:#f0e7d2;
+          border:1px solid #f0e7d2; border-radius:0;
+          padding:9px 16px; cursor:pointer;
+          font-family:'JetBrains Mono', monospace; font-size:10.5px;
+          letter-spacing:1.6px; text-transform:uppercase;
+          transition:background .15s ease;
+        ">← Back to Overview</button>
+        <div class="loader" id="loader">
+          <div class="loader-inner">
+            <div class="loader-title" id="loadTitle">Preparing specimen</div>
+            <div class="loader-sub">Examining tissues</div>
+            <div class="loader-bar"><i id="loadBar"></i></div>
+            <div class="loader-pct" id="loadPct">0%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: PLATE NOTES -->
+    <div class="col right">
+      <div class="plate-hd">
+        <div class="num">Plate <span id="plateNum">II</span> · Description</div>
+        <h1 id="plateTitle">The Female Skeleton</h1>
+        <div class="latin" id="plateLatin">Adult female anatomy</div>
+      </div>
+      <div class="lede" id="lede">
+        The adult human skeleton comprises two hundred and six articulated bones,
+        forming a framework at once light and resilient.
+      </div>
+      <div class="keyplate">
+        <h3>Annotated Key <span id="annoCount">0 marks</span></h3>
+        <div class="anno-list" id="annoList"></div>
+      </div>
+      <div class="facts-plate">
+        <h3>Notes &amp; Particulars</h3>
+        <div id="factList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTSTRIP -->
+  <footer class="footstrip">
+    <div>Drag · rotate &nbsp;·&nbsp; Scroll · magnify &nbsp;·&nbsp; Right-drag · pan &nbsp;·&nbsp; R · reset &nbsp;·&nbsp; Space · still</div>
+    <div class="foot-nav">
+      <button class="pg" id="prevPlate">◂ Prev</button>
+      <span>Plate <b id="footPlate">II</b> of III</span>
+      <button class="pg" id="nextPlate">Next ▸</button>
+    </div>
+  </footer>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const SPECIMENS = {
+  male: {
+    file: 'male_human_skeleton.glb',
+    plate: 'I',
+    title: 'The Male Skeleton',
+    latin: 'Adult male anatomy',
+    cornerTitle: 'Male Skeleton',
+    lede: 'The adult male skeleton is slightly heavier and more rugged than the female version, with rougher attachment points for larger muscles and a narrower hip opening. Two hundred and six bones, joined by ligaments and cartilage, give the body its upright posture and ability to move.',
+    annotations: [
+      { name:'Cranium', lat:'Head', p:[0, 0.95, 0] },
+      { name:'Clavicle', lat:'Shoulder', p:[0.08, 0.82, 0.03] },
+      { name:'Sternum', lat:'Chest', p:[0, 0.73, 0.05] },
+      { name:'Humerus', lat:'Upper Arm', p:[0.14, 0.7, 0] },
+      { name:'Ribs', lat:'Chest', p:[-0.07, 0.7, 0.05] },
+      { name:'Vertebrae', lat:'Spine', p:[0, 0.63, -0.05] },
+      { name:'Pelvis', lat:'Hip', p:[0, 0.52, 0.02] },
+      { name:'Femur', lat:'Thigh', p:[0.06, 0.4, 0.02] },
+      { name:'Patella', lat:'Knee', p:[-0.05, 0.28, 0.03] },
+      { name:'Tibia', lat:'Shin', p:[0.05, 0.16, 0.02] },
+    ],
+    facts: [
+      ['Bones','<b>206</b> in adults, fused from about <b>270</b> at birth.'],
+      ['Pelvis','Narrow and deep; hip angle is less than <b>90°</b>.'],
+      ['Skull','Heavier with more pronounced brow ridges and jaw.'],
+      ['Function','Supports the body, protects organs, moves, and makes blood cells.'],
+    ],
+  },
+  female: {
+    file: 'female_human_skeleton.glb',
+    plate: 'II',
+    title: 'The Female Skeleton',
+    latin: 'Adult female anatomy',
+    cornerTitle: 'Female Skeleton',
+    lede: 'The female skeleton has the same 206 bones as the male, but with some clear differences. The most obvious is the pelvis, which is wider and shallower to allow for childbirth. The hip angle is greater than 90 degrees, and the inlet is more oval than heart-shaped. The skull tends to be smoother and the long bones lighter, though the overall structure is identical.',
+    annotations: [
+      { name:'Cranium', lat:'Head', p:[0, 0.95, 0] },
+      { name:'Mandible', lat:'Jaw', p:[0.03, 0.89, 0.04] },
+      { name:'Cervical Vertebrae', lat:'Neck', p:[-0.02, 0.84, -0.02] },
+      { name:'Scapula', lat:'Shoulder', p:[-0.1, 0.77, -0.04] },
+      { name:'Ribcage', lat:'Chest', p:[0.07, 0.7, 0.06] },
+      { name:'Radius & Ulna', lat:'Forearm', p:[0.14, 0.56, 0.02] },
+      { name:'Iliac Crest', lat:'Hip', p:[0.07, 0.55, 0.04] },
+      { name:'Sacrum', lat:'Lower Back', p:[0, 0.51, -0.05] },
+      { name:'Femur', lat:'Thigh', p:[-0.06, 0.4, 0.02] },
+      { name:'Fibula', lat:'Lower Leg', p:[-0.06, 0.17, 0] },
+    ],
+    facts: [
+      ['Bones','<b>206</b>, the same count as the male.'],
+      ['Pelvis','Wider; hip angle greater than <b>90°</b>; oval-shaped inlet.'],
+      ['Lower Back','Shorter, broader, less curved than in the male.'],
+      ['Density','Bone density drops faster after menopause, raising the risk of osteoporosis.'],
+    ],
+  },
+  skull: {
+    file: 'interactive_human_skull.glb',
+    plate: 'III',
+    title: 'The Human Skull',
+    latin: 'Cranial anatomy',
+    cornerTitle: 'Human Skull',
+    lede: 'The skull is made up of 22 bones - 8 that form the upper case around the brain and 14 that make up the face. Except for the lower jaw, all of these bones are locked together at fixed joints called sutures. The skull protects the brain and houses the eyes, ears, nose, and mouth.',
+    annotations: [
+      { name:'Frontal Bone', lat:'Forehead', p:[0, 0.82, 0.18] },
+      { name:'Parietal Bone', lat:'Top', p:[0.2, 0.88, -0.02] },
+      { name:'Temporal Bone', lat:'Side', p:[0.28, 0.6, 0] },
+      { name:'Occipital Bone', lat:'Back', p:[0, 0.65, -0.22] },
+      { name:'Orbit', lat:'Eye Socket', p:[0.13, 0.62, 0.2] },
+      { name:'Nasal Bone', lat:'Nose', p:[0, 0.5, 0.26] },
+      { name:'Zygomatic Bone', lat:'Cheek', p:[0.2, 0.45, 0.16] },
+      { name:'Maxilla', lat:'Upper Jaw', p:[0, 0.32, 0.22] },
+      { name:'Mandible', lat:'Lower Jaw', p:[0, 0.12, 0.18] },
+      { name:'Foramen Magnum', lat:'Skull Base', p:[0, 0.3, -0.1] },
+    ],
+    facts: [
+      ['Bones','<b>22</b> total: 8 form the upper case, 14 form the face.'],
+      ['Joints','Fixed joints called <b>sutures</b> lock the bones together.'],
+      ['Movement','Only the <b>lower jaw</b> can move freely.'],
+      ['Spinal Cord','Passes through a large opening at the base of the skull.'],
+    ],
+  },
+};
+
+const ORDER = ['male','female','skull'];
+
+const canvas = document.getElementById('canvas');
+const stage = document.getElementById('stage');
+const annoSvg = document.getElementById('annoSvg');
+const loaderEl = document.getElementById('loader');
+const loadBar = document.getElementById('loadBar');
+const loadPct = document.getElementById('loadPct');
+const loadTitle = document.getElementById('loadTitle');
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = null;
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.06).texture;
+
+const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 1000);
+camera.position.set(2.5, 1.6, 3.6);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 0.2;
+controls.maxDistance = 200;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.0;
+
+// Warm museum lighting
+const hemi = new THREE.HemisphereLight(0xfff2d6, 0x1a0f08, 0.55);
+scene.add(hemi);
+
+const key = new THREE.DirectionalLight(0xffe8c4, 2.2);
+key.position.set(4, 6, 5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 30;
+key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+key.shadow.camera.top = 4; key.shadow.camera.bottom = -4;
+key.shadow.bias = -0.0001;
+scene.add(key);
+
+const rim = new THREE.DirectionalLight(0xa83a2a, 0.9);
+rim.position.set(-4, 3, -4);
+scene.add(rim);
+
+const fill = new THREE.DirectionalLight(0x9a7733, 0.35);
+fill.position.set(0, -2, 3);
+scene.add(fill);
+
+// Ground / vignette
+const groundGeo = new THREE.CircleGeometry(8, 64);
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x0d0a07, roughness:0.9, metalness:0 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Pedestal disc beneath specimen
+const pedGeo = new THREE.CylinderGeometry(0.8, 0.95, 0.04, 64);
+const pedMat = new THREE.MeshStandardMaterial({ color:0x1a1410, roughness:0.5, metalness:0.05 });
+const pedestal = new THREE.Mesh(pedGeo, pedMat);
+pedestal.position.y = -0.02;
+pedestal.receiveShadow = true;
+scene.add(pedestal);
+
+const pedRingGeo = new THREE.TorusGeometry(0.82, 0.006, 8, 96);
+const pedRingMat = new THREE.MeshBasicMaterial({ color:0xa83a2a });
+const pedRing = new THREE.Mesh(pedRingGeo, pedRingMat);
+pedRing.rotation.x = Math.PI/2;
+pedRing.position.y = 0.002;
+scene.add(pedRing);
+
+const loader = new GLTFLoader();
+let current = null;
+let currentMeshes = [];
+let originalPositions = new WeakMap();
+let originalMaterials = new WeakMap();
+let modelBox = new THREE.Box3();
+let modelSize = new THREE.Vector3();
+let modelCenter = new THREE.Vector3();
+let activeId = 'female';
+let wireOn = false;
+let tintOn = false;
+let annoOn = true;
+let hotAnno = -1;
+let focusIdx = -1;
+let savedView = null;
+let viewLerp = null;
+let snapped = [];
+const raycaster = new THREE.Raycaster();
+
+function disposeCurrent(){
+  if(!current) return;
+  scene.remove(current);
+  current.traverse(o=>{
+    if(o.isMesh){
+      o.geometry?.dispose();
+      const m = Array.isArray(o.material) ? o.material : [o.material];
+      m.forEach(x=>x?.dispose());
+    }
+  });
+  current = null;
+  currentMeshes = [];
+}
+
+function frame(){
+  modelBox.setFromObject(current);
+  modelBox.getSize(modelSize);
+  modelBox.getCenter(modelCenter);
+  current.position.x -= modelCenter.x;
+  current.position.z -= modelCenter.z;
+  current.position.y -= modelBox.min.y;
+  modelBox.setFromObject(current);
+  modelBox.getCenter(modelCenter);
+
+  const vFov = camera.fov * Math.PI / 180;
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+  const fitH = modelSize.y / (2 * Math.tan(vFov / 2));
+  const fitW = modelSize.x / (2 * Math.tan(hFov / 2));
+  const fitD = modelSize.z * 0.5;
+  const d = Math.max(fitH, fitW) * 1.1 + fitD;
+  controls.target.set(0, modelSize.y * 0.5, 0);
+  camera.position.set(d*0.55, modelSize.y * 0.58, d * 0.95);
+  camera.near = Math.max(0.01, d/500);
+  camera.far = d * 100;
+  camera.updateProjectionMatrix();
+  controls.update();
+
+  pedestal.scale.setScalar(Math.max(modelSize.x, modelSize.z)*0.9);
+  pedRing.scale.setScalar(Math.max(modelSize.x, modelSize.z)*0.9);
+}
+
+function applyWire(on){
+  currentMeshes.forEach(m=>{
+    if(!originalMaterials.has(m)) originalMaterials.set(m, m.material);
+    if(on){
+      m.material = new THREE.MeshBasicMaterial({
+        color: 0xf0e7d2, wireframe:true, transparent:true, opacity:.7
+      });
+    } else {
+      m.material = originalMaterials.get(m);
+      if(tintOn) tintMaterial(m);
+    }
+  });
+}
+
+function tintMaterial(m){
+  const mat = m.material;
+  if(mat && mat.color){
+    mat.color = new THREE.Color(0xead7b0);
+    mat.roughness = 0.45;
+    mat.metalness = 0.05;
+  }
+}
+
+function applyTint(on){
+  if(wireOn) return;
+  currentMeshes.forEach(m=>{
+    if(on){
+      if(!originalMaterials.has(m)) originalMaterials.set(m, m.material);
+      const clone = originalMaterials.get(m).clone();
+      clone.color = new THREE.Color(0xead7b0);
+      clone.roughness = 0.45;
+      clone.metalness = 0.05;
+      m.material = clone;
+    } else if(originalMaterials.has(m)){
+      m.material = originalMaterials.get(m);
+    }
+  });
+}
+
+function snapAnnotationsToSurface(){
+  snapped = [];
+  if(!current) return;
+  const cfg = SPECIMENS[activeId];
+  const maxDim = Math.max(modelSize.x, modelSize.y, modelSize.z);
+  const center = new THREE.Vector3(0, modelSize.y * 0.5, 0);
+  cfg.annotations.forEach((a, i)=>{
+    const desired = new THREE.Vector3(
+      a.p[0] * modelSize.x,
+      a.p[1] * modelSize.y,
+      a.p[2] * modelSize.z
+    );
+    const dir = desired.clone().sub(center);
+    if(dir.lengthSq() < 1e-6) dir.set(0, 0, 1);
+    dir.normalize();
+    const farPoint = center.clone().add(dir.clone().multiplyScalar(maxDim * 2));
+    raycaster.set(farPoint, dir.clone().negate());
+    const hits = raycaster.intersectObject(current, true);
+    if(hits.length){
+      // pick the hit closest to the desired point so we land in the right region
+      let best = hits[0], bestD = hits[0].point.distanceToSquared(desired);
+      for(let k = 1; k < hits.length; k++){
+        const d = hits[k].point.distanceToSquared(desired);
+        if(d < bestD){ best = hits[k]; bestD = d; }
+      }
+      snapped[i] = best.point.clone();
+    } else {
+      snapped[i] = null;
+    }
+  });
+}
+
+async function load(id){
+  const cfg = SPECIMENS[id];
+  if(!cfg) return;
+  activeId = id;
+
+  loaderEl.classList.remove('hidden');
+  loadTitle.textContent = 'Preparing ' + cfg.cornerTitle;
+  loadBar.style.width = '0%';
+  loadPct.textContent = '0%';
+
+  disposeCurrent();
+
+  try {
+    const gltf = await loader.loadAsync(cfg.file, xhr=>{
+      const p = xhr.lengthComputable ? (xhr.loaded/xhr.total)*100 : 60;
+      loadBar.style.width = p.toFixed(0) + '%';
+      loadPct.textContent = p.toFixed(0) + '%';
+    });
+
+    current = gltf.scene;
+    currentMeshes = [];
+    current.traverse(o=>{
+      if(o.isMesh){
+        o.castShadow = true;
+        o.receiveShadow = true;
+        if(o.material){
+          o.material.envMapIntensity = 1.0;
+          if(o.material.map) o.material.map.colorSpace = THREE.SRGBColorSpace;
+        }
+        currentMeshes.push(o);
+      }
+    });
+    scene.add(current);
+    frame();
+
+    if(wireOn) applyWire(true);
+    if(tintOn) applyTint(true);
+
+    document.getElementById('meshCount').textContent = currentMeshes.length;
+    loadBar.style.width = '100%';
+    loadPct.textContent = '100%';
+    setTimeout(()=> loaderEl.classList.add('hidden'), 280);
+  } catch(err){
+    loadTitle.textContent = 'Failed to load ' + cfg.file;
+    console.error(err);
+  }
+}
+
+function updatePanels(id){
+  const c = SPECIMENS[id];
+  document.querySelectorAll('.specimen').forEach(b=>{
+    b.classList.toggle('active', b.dataset.id === id);
+  });
+  document.getElementById('plateNum').textContent = c.plate;
+  document.getElementById('plateTitle').textContent = c.title;
+  document.getElementById('plateLatin').textContent = c.latin;
+  document.getElementById('lede').textContent = c.lede;
+  document.getElementById('cornerTitle').textContent = c.cornerTitle;
+  document.getElementById('cornerLatin').textContent = c.latin;
+  document.getElementById('cornerPlate').textContent = c.plate;
+  document.getElementById('folioNum').textContent = c.plate;
+  document.getElementById('footPlate').textContent = c.plate;
+  document.getElementById('annoCount').textContent = c.annotations.length + ' marks';
+
+  const aList = document.getElementById('annoList');
+  aList.innerHTML = '';
+  c.annotations.forEach((a,i)=>{
+    const r = document.createElement('div');
+    r.className = 'anno-row';
+    r.dataset.idx = i;
+    r.innerHTML = '<span class="num">'+(i+1)+'</span>'+
+                  '<span class="name">'+a.name+'</span>'+
+                  '<span class="lat">'+a.lat+'</span>';
+    r.addEventListener('mouseenter', ()=>{ hotAnno = i; });
+    r.addEventListener('mouseleave', ()=>{ hotAnno = -1; });
+    r.addEventListener('click', ()=>{ toggleFocus(i); });
+    aList.appendChild(r);
+  });
+
+  const fList = document.getElementById('factList');
+  fList.innerHTML = '';
+  c.facts.forEach(([k,v])=>{
+    const r = document.createElement('div');
+    r.className = 'fact-row';
+    r.innerHTML = '<div class="k">'+k+'</div><div class="v">'+v+'</div>';
+    fList.appendChild(r);
+  });
+}
+
+function select(id){
+  clearFocus(false);
+  updatePanels(id);
+  load(id);
+}
+
+function getAnnoPoint(i){
+  const ap = SPECIMENS[activeId].annotations[i];
+  const s = modelSize.y;
+  return new THREE.Vector3(ap.p[0]*s, ap.p[1]*s, ap.p[2]*s);
+}
+
+function animateView(toPos, toTarget){
+  viewLerp = {
+    fromPos: camera.position.clone(),
+    toPos: toPos.clone(),
+    fromTarget: controls.target.clone(),
+    toTarget: toTarget.clone(),
+    t: 0,
+    duration: 0.85,
+  };
+}
+
+function focusAnno(i){
+  const point = getAnnoPoint(i);
+  if(!savedView){
+    savedView = {
+      pos: camera.position.clone(),
+      target: controls.target.clone(),
+      autoRotate: controls.autoRotate,
+    };
+  }
+  controls.autoRotate = false;
+  tRotate.classList.remove('on');
+  focusIdx = i;
+  document.getElementById('backPill').style.display = 'block';
+
+  // Radial XZ direction from the centerline: keeps camera level with the bone
+  // and outside the model regardless of where on the body the bone sits.
+  const radial = new THREE.Vector3(point.x, 0, point.z);
+  if(radial.lengthSq() < 0.0005){
+    const camDir = camera.position.clone().sub(controls.target);
+    radial.set(camDir.x, 0, camDir.z);
+    if(radial.lengthSq() < 0.0005) radial.set(0, 0, 1);
+  }
+  radial.normalize();
+  const dist = modelSize.y * 0.5;
+  const newPos = new THREE.Vector3(
+    point.x + radial.x * dist,
+    point.y + dist * 0.18,
+    point.z + radial.z * dist
+  );
+  animateView(newPos, point);
+  highlightRow(i);
+}
+
+function clearFocus(animate = true){
+  document.getElementById('backPill').style.display = 'none';
+  focusIdx = -1;
+  highlightRow(-1);
+  if(savedView){
+    if(animate){
+      animateView(savedView.pos, savedView.target);
+      controls.autoRotate = savedView.autoRotate;
+      if(savedView.autoRotate) tRotate.classList.add('on');
+    }
+    savedView = null;
+  }
+}
+
+function toggleFocus(i){
+  if(focusIdx === i) clearFocus(true);
+  else focusAnno(i);
+}
+
+function highlightRow(i){
+  document.querySelectorAll('.anno-row').forEach(r=>{
+    r.classList.toggle('active', +r.dataset.idx === i);
+  });
+}
+
+document.getElementById('backPill').addEventListener('click', ()=> clearFocus(true));
+
+document.querySelectorAll('.specimen').forEach(b=>{
+  b.addEventListener('click', ()=> select(b.dataset.id));
+});
+
+// Tools
+const tRotate = document.getElementById('tRotate');
+tRotate.addEventListener('click', ()=>{
+  controls.autoRotate = !controls.autoRotate;
+  tRotate.classList.toggle('on', controls.autoRotate);
+});
+const tWire = document.getElementById('tWire');
+tWire.addEventListener('click', ()=>{
+  wireOn = !wireOn;
+  tWire.classList.toggle('on', wireOn);
+  applyWire(wireOn);
+});
+const tBone = document.getElementById('tBone');
+tBone.addEventListener('click', ()=>{
+  tintOn = !tintOn;
+  tBone.classList.toggle('on', tintOn);
+  if(!wireOn) applyTint(tintOn);
+});
+const tAnno = document.getElementById('tAnno');
+tAnno.addEventListener('click', ()=>{
+  annoOn = !annoOn;
+  tAnno.classList.toggle('on', annoOn);
+  annoSvg.style.display = annoOn ? '' : 'none';
+});
+document.getElementById('tReset').addEventListener('click', ()=>{
+  clearFocus(false);
+  if(current) frame();
+});
+
+const spd = document.getElementById('spd');
+const spdVal = document.getElementById('spdVal');
+spd.addEventListener('input', ()=>{
+  const v = spd.value / 10;
+  controls.autoRotateSpeed = v;
+  spdVal.textContent = v.toFixed(1)+'×';
+});
+
+// Keys
+window.addEventListener('keydown', e=>{
+  if(e.target.tagName === 'INPUT') return;
+  if(e.key === 'r' || e.key === 'R'){ if(current) frame(); }
+  if(e.code === 'Space'){
+    e.preventDefault();
+    controls.autoRotate = !controls.autoRotate;
+    tRotate.classList.toggle('on', controls.autoRotate);
+  }
+  if(e.key === '1') select('male');
+  if(e.key === '2') select('female');
+  if(e.key === '3') select('skull');
+  if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+    const i = ORDER.indexOf(activeId);
+    const nx = e.key === 'ArrowLeft' ? (i+ORDER.length-1)%ORDER.length : (i+1)%ORDER.length;
+    select(ORDER[nx]);
+  }
+});
+
+document.getElementById('prevPlate').addEventListener('click', ()=>{
+  const i = ORDER.indexOf(activeId);
+  select(ORDER[(i+ORDER.length-1)%ORDER.length]);
+});
+document.getElementById('nextPlate').addEventListener('click', ()=>{
+  const i = ORDER.indexOf(activeId);
+  select(ORDER[(i+1)%ORDER.length]);
+});
+
+// Resize
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  annoSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  annoSvg.setAttribute('width', w);
+  annoSvg.setAttribute('height', h);
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+// Annotation rendering: numbered dots on bones, full label only on hover.
+const tmpV = new THREE.Vector3();
+function drawAnnotations(){
+  if(!annoOn || !current){ annoSvg.innerHTML = ''; return; }
+  const cfg = SPECIMENS[activeId];
+  const w = stage.clientWidth, h = stage.clientHeight;
+
+  const s = modelSize.y;
+  const pts = [];
+  cfg.annotations.forEach((a,i)=>{
+    tmpV.set(a.p[0]*s, a.p[1]*s, a.p[2]*s);
+    const v = tmpV.clone().project(camera);
+    if(v.z >= 1 || v.z <= -1) return;
+    pts.push({
+      i, name:a.name, lat:a.lat,
+      x:(v.x*0.5 + 0.5) * w,
+      y:(-v.y*0.5 + 0.5) * h,
+    });
+  });
+
+  let svg = '';
+
+  // Cool dots first
+  pts.forEach(p=>{
+    if(p.i === hotAnno) return;
+    const n = String(p.i+1).padStart(2,'0');
+    svg += `<g class="anno-pt" data-idx="${p.i}">`+
+           `<circle cx="${p.x}" cy="${p.y}" r="11" fill="rgba(15,12,9,.6)" stroke="#f0e7d2" stroke-width="1"/>`+
+           `<text x="${p.x}" y="${p.y+3.3}" text-anchor="middle" class="anno-num">${n}</text>`+
+           `</g>`;
+  });
+
+  // Hot annotation on top with label card
+  const hot = pts.find(p=>p.i === hotAnno);
+  if(hot){
+    const n = String(hot.i+1).padStart(2,'0');
+    const lblW = 170, lblH = 40, gap = 38;
+    const placeLeft = hot.x > w * 0.55;
+    const lblX = placeLeft ? hot.x - gap - lblW : hot.x + gap;
+    const lblY = Math.max(10, Math.min(h - lblH - 10, hot.y - lblH/2));
+    const leadX1 = placeLeft ? lblX + lblW : lblX;
+    const leadY1 = lblY + lblH/2;
+
+    svg += `<line x1="${hot.x}" y1="${hot.y}" x2="${leadX1}" y2="${leadY1}" class="anno-leader"/>`;
+    svg += `<rect x="${lblX}" y="${lblY}" width="${lblW}" height="${lblH}" class="anno-card"/>`;
+    svg += `<text x="${lblX + 12}" y="${lblY + 17}" class="anno-lbl-name">${hot.name}</text>`;
+    svg += `<text x="${lblX + 12}" y="${lblY + 32}" class="anno-lbl-sub">${n} · ${hot.lat.toUpperCase()}</text>`;
+
+    svg += `<g class="anno-pt" data-idx="${hot.i}">`+
+           `<circle cx="${hot.x}" cy="${hot.y}" r="14" fill="var(--oxblood)" stroke="#f0e7d2" stroke-width="1.4"/>`+
+           `<text x="${hot.x}" y="${hot.y+3.3}" text-anchor="middle" class="anno-num hot">${n}</text>`+
+           `</g>`;
+  }
+
+  annoSvg.innerHTML = svg;
+}
+
+// Delegated hover on dots (innerHTML reset each frame, so use the SVG container)
+annoSvg.addEventListener('mouseover', e=>{
+  const g = e.target.closest('.anno-pt');
+  if(g) hotAnno = +g.dataset.idx;
+});
+annoSvg.addEventListener('mouseout', e=>{
+  const g = e.target.closest('.anno-pt');
+  if(g && +g.dataset.idx === hotAnno) hotAnno = -1;
+});
+annoSvg.addEventListener('click', e=>{
+  const g = e.target.closest('.anno-pt');
+  if(g) toggleFocus(+g.dataset.idx);
+});
+
+// Axis gizmo: shows how the world X/Y/Z axes appear from the camera's POV.
+const _ax = { x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
+function updateAxisGizmo(){
+  const m = camera.matrixWorldInverse;
+  _ax.x.set(1,0,0).transformDirection(m);
+  _ax.y.set(0,1,0).transformDirection(m);
+  _ax.z.set(0,0,1).transformDirection(m);
+  const r = 14;
+  const setLine = (id, v, labelId)=>{
+    const el = document.getElementById(id);
+    const lbl = document.getElementById(labelId);
+    if(!el || !lbl) return;
+    const x = (v.x * r).toFixed(1);
+    const y = (-v.y * r).toFixed(1);
+    el.setAttribute('x2', x);
+    el.setAttribute('y2', y);
+    lbl.setAttribute('x', (v.x * (r+4)).toFixed(1));
+    lbl.setAttribute('y', (-v.y * (r+4) + 3).toFixed(1));
+    el.style.opacity = v.z > 0 ? 0.45 : 1;
+    lbl.style.opacity = v.z > 0 ? 0.45 : 1;
+  };
+  setLine('axX', _ax.x, 'axXl');
+  setLine('axY', _ax.y, 'axYl');
+  setLine('axZ', _ax.z, 'axZl');
+}
+
+// Clock
+function tickClock(){
+  const d = new Date();
+  const hh = String(d.getUTCHours()).padStart(2,'0');
+  const mm = String(d.getUTCMinutes()).padStart(2,'0');
+  const ss = String(d.getUTCSeconds()).padStart(2,'0');
+  document.getElementById('clockTime').textContent = `${hh}:${mm}:${ss}`;
+}
+setInterval(tickClock, 1000); tickClock();
+
+// FPS / camera
+let lastT = performance.now();
+let frames=0, acc=0;
+const fpsEl = document.getElementById('fps');
+const camEl = document.getElementById('camPos');
+
+function tick(t){
+  const dt = (t - lastT)/1000;
+  lastT = t;
+
+  if(viewLerp){
+    viewLerp.t = Math.min(1, viewLerp.t + dt / viewLerp.duration);
+    const x = viewLerp.t;
+    const e = x < 0.5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2) / 2;
+    camera.position.lerpVectors(viewLerp.fromPos, viewLerp.toPos, e);
+    controls.target.lerpVectors(viewLerp.fromTarget, viewLerp.toTarget, e);
+    if(viewLerp.t >= 1) viewLerp = null;
+  }
+
+  controls.update();
+  pedRing.material.opacity = 0.8;
+  renderer.render(scene, camera);
+  drawAnnotations();
+  updateAxisGizmo();
+
+  frames++; acc += dt;
+  if(acc >= 0.5){
+    fpsEl.textContent = Math.round(frames/acc);
+    frames = 0; acc = 0;
+    const p = camera.position;
+    camEl.textContent = `${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}`;
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// Init
+updatePanels('female');
+load('female');
+</script>
+</body>
+</html>
