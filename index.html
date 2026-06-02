@@ -410,6 +410,75 @@
   ::-webkit-scrollbar{width:8px;height:8px}
   ::-webkit-scrollbar-thumb{background:rgba(26,22,18,.25)}
   ::-webkit-scrollbar-track{background:transparent}
+
+  /* Onboarding arrows: one points at the bone key (right), one at the
+     specimen list (left). Both fade in at start and disappear on first click. */
+  .intro{
+    position:absolute; top:42%; transform:translateY(-50%);
+    display:flex; align-items:center; gap:12px;
+    pointer-events:none; z-index:24;
+    opacity:0; transition: opacity .6s ease;
+  }
+  .intro.show{ opacity:1 }
+  .intro-right{ right:34px }
+  .intro-left{ left:34px; top:36% }
+  .intro-label{
+    background:rgba(15,12,9,.82);
+    color:#f0e7d2;
+    border:1px solid rgba(240,231,210,.28);
+    padding:7px 12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; letter-spacing:1.6px; text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .intro-arrow{
+    width:34px; height:34px; display:block;
+    filter: drop-shadow(0 0 6px rgba(168,58,42,.6));
+  }
+  .intro-right .intro-arrow{ animation: introBobR 1.4s ease-in-out infinite }
+  .intro-left  .intro-arrow{ animation: introBobL 1.4s ease-in-out infinite }
+  @keyframes introBobR{ 0%,100%{ transform: translateX(0) } 50%{ transform: translateX(8px) } }
+  @keyframes introBobL{ 0%,100%{ transform: translateX(0) } 50%{ transform: translateX(-8px) } }
+
+  /* Bone explanation note */
+  .bone-note{
+    position:absolute; right:30px; bottom:60px; z-index:26;
+    width:310px;
+    background:var(--paper);
+    border:1px solid var(--ink);
+    padding:18px 18px 16px;
+    opacity:0; transform: translateY(18px);
+    transition: opacity .35s ease, transform .35s ease;
+    pointer-events:none;
+    box-shadow: 0 20px 36px rgba(0,0,0,.5);
+  }
+  .bone-note.show{ opacity:1; transform: translateY(0); pointer-events:auto }
+  .bone-note::before{
+    content:""; position:absolute; left:5px; right:5px; top:5px; bottom:5px;
+    border:1px solid rgba(26,22,18,.18); pointer-events:none;
+  }
+  .bone-note-close{
+    position:absolute; top:8px; right:10px;
+    background:transparent; border:none; cursor:pointer;
+    font-size:22px; line-height:1; color:var(--stone);
+    width:28px; height:28px; padding:0;
+    transition: color .15s ease;
+  }
+  .bone-note-close:hover{ color:var(--oxblood) }
+  .bone-note-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:9.5px; letter-spacing:1.6px; text-transform:uppercase;
+    color:var(--oxblood); margin-bottom:6px;
+  }
+  .bone-note-title{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:600;
+    font-size:22px; line-height:1.1; margin:0 0 12px;
+    letter-spacing:-.3px; color:var(--ink);
+  }
+  .bone-note-text{
+    font-family:'Spectral', serif; font-size:13.5px; line-height:1.6;
+    color:var(--ink-2); margin:0;
+  }
 </style>
 </head>
 <body>
@@ -467,7 +536,6 @@
         <h3>Controls</h3>
         <div class="toolgrid">
           <button class="tool on" id="tRotate"><span class="glyph">↻</span>Rotate</button>
-          <button class="tool" id="tWire"><span class="glyph">⌗</span>Wire</button>
           <button class="tool on" id="tAnno"><span class="glyph">·¹</span>Labels</button>
           <button class="tool" id="tBone"><span class="glyph">◐</span>Bone Tint</button>
         </div>
@@ -517,6 +585,30 @@
           letter-spacing:1.6px; text-transform:uppercase;
           transition:background .15s ease;
         ">← Back to Overview</button>
+        <div class="intro intro-left" id="introLeft" aria-hidden="true">
+          <svg class="intro-arrow" viewBox="0 0 36 36">
+            <path d="M32 18 L10 18 M18 8 L8 18 L18 28"
+                  stroke="#f0e7d2" stroke-width="1.8" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="8" cy="18" r="2.5" fill="#a83a2a"/>
+          </svg>
+          <div class="intro-label">Switch between skeletons and the skull here</div>
+        </div>
+        <div class="intro intro-right" id="introRight" aria-hidden="true">
+          <div class="intro-label">Click any number to learn about a bone</div>
+          <svg class="intro-arrow" viewBox="0 0 36 36">
+            <path d="M4 18 L26 18 M18 8 L28 18 L18 28"
+                  stroke="#f0e7d2" stroke-width="1.8" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="28" cy="18" r="2.5" fill="#a83a2a"/>
+          </svg>
+        </div>
+        <div class="bone-note" id="boneNote" role="dialog" aria-live="polite">
+          <button class="bone-note-close" id="boneNoteClose" aria-label="Close">×</button>
+          <div class="bone-note-tag" id="boneNoteRegion">Region</div>
+          <h3 class="bone-note-title" id="boneNoteName">Bone</h3>
+          <p class="bone-note-text" id="boneNoteDesc"></p>
+        </div>
         <div class="loader" id="loader">
           <div class="loader-inner">
             <div class="loader-title" id="loadTitle">Preparing specimen</div>
@@ -588,7 +680,7 @@ const SPECIMENS = {
       { name:'Cranium', lat:'Head', p:[0, 0.95, 0] },
       { name:'Clavicle', lat:'Shoulder', p:[0.08, 0.82, 0.03] },
       { name:'Sternum', lat:'Chest', p:[0, 0.73, 0.05] },
-      { name:'Humerus', lat:'Upper Arm', p:[0.14, 0.7, 0] },
+      { name:'Humerus', lat:'Upper Arm', p:[0.16, 0.72, 0.02] },
       { name:'Ribs', lat:'Chest', p:[-0.07, 0.7, 0.05] },
       { name:'Vertebrae', lat:'Spine', p:[0, 0.63, -0.05] },
       { name:'Pelvis', lat:'Hip', p:[0, 0.52, 0.02] },
@@ -616,7 +708,7 @@ const SPECIMENS = {
       { name:'Cervical Vertebrae', lat:'Neck', p:[-0.02, 0.84, -0.02] },
       { name:'Scapula', lat:'Shoulder', p:[-0.1, 0.77, -0.04] },
       { name:'Ribcage', lat:'Chest', p:[0.07, 0.7, 0.06] },
-      { name:'Radius & Ulna', lat:'Forearm', p:[0.14, 0.56, 0.02] },
+      { name:'Radius & Ulna', lat:'Forearm', p:[0.19, 0.54, 0.03] },
       { name:'Iliac Crest', lat:'Hip', p:[0.07, 0.55, 0.04] },
       { name:'Sacrum', lat:'Lower Back', p:[0, 0.51, -0.05] },
       { name:'Femur', lat:'Thigh', p:[-0.06, 0.4, 0.02] },
@@ -646,7 +738,7 @@ const SPECIMENS = {
       { name:'Zygomatic Bone', lat:'Cheek', p:[0.2, 0.45, 0.16] },
       { name:'Maxilla', lat:'Upper Jaw', p:[0, 0.32, 0.22] },
       { name:'Mandible', lat:'Lower Jaw', p:[0, 0.12, 0.18] },
-      { name:'Foramen Magnum', lat:'Skull Base', p:[0, 0.3, -0.1] },
+      { name:'Foramen Magnum', lat:'Skull Base', p:[0, 0.12, -0.06] },
     ],
     facts: [
       ['Bones','<b>22</b> total: 8 form the upper case, 14 form the face.'],
@@ -746,7 +838,6 @@ let modelBox = new THREE.Box3();
 let modelSize = new THREE.Vector3();
 let modelCenter = new THREE.Vector3();
 let activeId = 'female';
-let wireOn = false;
 let tintOn = false;
 let annoOn = true;
 let hotAnno = -1;
@@ -797,20 +888,6 @@ function frame(){
   pedRing.scale.setScalar(Math.max(modelSize.x, modelSize.z)*0.9);
 }
 
-function applyWire(on){
-  currentMeshes.forEach(m=>{
-    if(!originalMaterials.has(m)) originalMaterials.set(m, m.material);
-    if(on){
-      m.material = new THREE.MeshBasicMaterial({
-        color: 0xf0e7d2, wireframe:true, transparent:true, opacity:.7
-      });
-    } else {
-      m.material = originalMaterials.get(m);
-      if(tintOn) tintMaterial(m);
-    }
-  });
-}
-
 function tintMaterial(m){
   const mat = m.material;
   if(mat && mat.color){
@@ -821,7 +898,6 @@ function tintMaterial(m){
 }
 
 function applyTint(on){
-  if(wireOn) return;
   currentMeshes.forEach(m=>{
     if(on){
       if(!originalMaterials.has(m)) originalMaterials.set(m, m.material);
@@ -903,7 +979,6 @@ async function load(id){
     scene.add(current);
     frame();
 
-    if(wireOn) applyWire(true);
     if(tintOn) applyTint(true);
 
     document.getElementById('meshCount').textContent = currentMeshes.length;
@@ -994,29 +1069,32 @@ function focusAnno(i){
   focusIdx = i;
   document.getElementById('backPill').style.display = 'block';
 
-  // Radial XZ direction from the centerline: keeps camera level with the bone
-  // and outside the model regardless of where on the body the bone sits.
-  const radial = new THREE.Vector3(point.x, 0, point.z);
-  if(radial.lengthSq() < 0.0005){
-    const camDir = camera.position.clone().sub(controls.target);
-    radial.set(camDir.x, 0, camDir.z);
-    if(radial.lengthSq() < 0.0005) radial.set(0, 0, 1);
-  }
+  // Place the camera on whichever side of the body the bone faces.
+  // Front-of-body bones (z >= 0) get a front view, back bones get a back view.
+  // A minimum forward bias avoids ending up at a pure side view that looks
+  // through other anatomy.
+  const minDepth = modelSize.y * 0.18;
+  const zSign = point.z >= 0 ? 1 : -1;
+  const flatZ = zSign * Math.max(Math.abs(point.z), minDepth);
+  const radial = new THREE.Vector3(point.x, 0, flatZ);
   radial.normalize();
-  const dist = modelSize.y * 0.5;
+  const dist = modelSize.y * 0.45;
   const newPos = new THREE.Vector3(
     point.x + radial.x * dist,
-    point.y + dist * 0.18,
+    point.y + dist * 0.15,
     point.z + radial.z * dist
   );
   animateView(newPos, point);
   highlightRow(i);
+  const a = SPECIMENS[activeId].annotations[i];
+  showBoneNote(a.name, a.lat);
 }
 
 function clearFocus(animate = true){
   document.getElementById('backPill').style.display = 'none';
   focusIdx = -1;
   highlightRow(-1);
+  hideBoneNote();
   if(savedView){
     if(animate){
       animateView(savedView.pos, savedView.target);
@@ -1050,17 +1128,11 @@ tRotate.addEventListener('click', ()=>{
   controls.autoRotate = !controls.autoRotate;
   tRotate.classList.toggle('on', controls.autoRotate);
 });
-const tWire = document.getElementById('tWire');
-tWire.addEventListener('click', ()=>{
-  wireOn = !wireOn;
-  tWire.classList.toggle('on', wireOn);
-  applyWire(wireOn);
-});
 const tBone = document.getElementById('tBone');
 tBone.addEventListener('click', ()=>{
   tintOn = !tintOn;
   tBone.classList.toggle('on', tintOn);
-  if(!wireOn) applyTint(tintOn);
+  applyTint(tintOn);
 });
 const tAnno = document.getElementById('tAnno');
 tAnno.addEventListener('click', ()=>{
@@ -1144,9 +1216,13 @@ function drawAnnotations(){
 
   let svg = '';
 
+  // The "active" annotation gets the label card: prefer hover, fall back to
+  // the currently focused (clicked) bone so its label stays visible.
+  const activeIdx = hotAnno !== -1 ? hotAnno : focusIdx;
+
   // Cool dots first
   pts.forEach(p=>{
-    if(p.i === hotAnno) return;
+    if(p.i === activeIdx) return;
     const n = String(p.i+1).padStart(2,'0');
     svg += `<g class="anno-pt" data-idx="${p.i}">`+
            `<circle cx="${p.x}" cy="${p.y}" r="11" fill="rgba(15,12,9,.6)" stroke="#f0e7d2" stroke-width="1"/>`+
@@ -1154,8 +1230,8 @@ function drawAnnotations(){
            `</g>`;
   });
 
-  // Hot annotation on top with label card
-  const hot = pts.find(p=>p.i === hotAnno);
+  // Active annotation on top with label card
+  const hot = pts.find(p=>p.i === activeIdx);
   if(hot){
     const n = String(hot.i+1).padStart(2,'0');
     const lblW = 170, lblH = 40, gap = 38;
@@ -1188,9 +1264,16 @@ annoSvg.addEventListener('mouseout', e=>{
   const g = e.target.closest('.anno-pt');
   if(g && +g.dataset.idx === hotAnno) hotAnno = -1;
 });
-annoSvg.addEventListener('click', e=>{
+// pointerdown (not click) because the SVG is rebuilt every frame for moving
+// dots, and click requires the same DOM node at mousedown and mouseup.
+annoSvg.addEventListener('pointerdown', e=>{
+  if(e.button !== undefined && e.button !== 0) return;
   const g = e.target.closest('.anno-pt');
-  if(g) toggleFocus(+g.dataset.idx);
+  if(g){
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFocus(+g.dataset.idx);
+  }
 });
 
 // Axis gizmo: shows how the world X/Y/Z axes appear from the camera's POV.
@@ -1265,9 +1348,73 @@ function tick(t){
 }
 requestAnimationFrame(tick);
 
+// === BONE DESCRIPTIONS ===
+const BONE_DESC = {
+  'Cranium': "The cranium is your skull, a bony case made of 8 fused bones that protects your brain.",
+  'Clavicle': "The clavicle, or collarbone, links your arm to your body. It's one of the most commonly broken bones!",
+  'Sternum': "The sternum is the flat breastbone in the middle of your chest where most of your ribs meet.",
+  'Humerus': "The humerus is the long bone in your upper arm, running from your shoulder to your elbow.",
+  'Ribs': "Your ribs form a protective cage around your heart and lungs. Most people have 24 ribs in total.",
+  'Vertebrae': "Vertebrae are 33 small bones stacked together to form your spine, the main support column of the body.",
+  'Pelvis': "The pelvis is the bowl-shaped structure at your hips, connecting your spine to your legs.",
+  'Femur': "The femur is the longest and strongest bone in your body. It runs through your thigh and supports your weight.",
+  'Patella': "The patella is your kneecap, a small floating bone that protects the front of your knee joint.",
+  'Tibia': "The tibia is the larger of your two shin bones. It carries most of your body weight when you stand.",
+  'Mandible': "The mandible is your lower jaw, and the only bone in your skull that can actually move.",
+  'Cervical Vertebrae': "These are the 7 small bones in your neck. They support your head and let you turn it side to side.",
+  'Scapula': "The scapula is your shoulder blade, the large flat triangular bone on your upper back.",
+  'Ribcage': "The ribcage is a flexible shield made of ribs, sternum, and spine, protecting your heart and lungs.",
+  'Radius & Ulna': "These two bones run from your elbow to your wrist. They rotate around each other to twist your forearm.",
+  'Iliac Crest': "The iliac crest is the curved upper edge of your hip bone. You can feel it under your skin at your waist.",
+  'Sacrum': "The sacrum is a triangular bone at the base of your spine, formed from 5 vertebrae fused together.",
+  'Fibula': "The fibula is the thinner of your two shin bones, running alongside the tibia on the outer side.",
+  'Frontal Bone': "The frontal bone forms your forehead and the upper edge of your eye sockets.",
+  'Parietal Bone': "There are two parietal bones, one on each side, forming the top and upper sides of your skull.",
+  'Temporal Bone': "The temporal bones sit beside each ear and house the delicate bones that let you hear.",
+  'Occipital Bone': "The occipital bone is at the back of your skull. It has a large hole where the spinal cord meets the brain.",
+  'Orbit': "The orbit is the bony socket that holds your eye. Each one is made of 7 different bones meeting together.",
+  'Nasal Bone': "The nasal bones form the hard bridge at the top of your nose. The rest of your nose is cartilage.",
+  'Zygomatic Bone': "The zygomatic bone is your cheekbone, giving your face its shape and supporting the eye socket.",
+  'Maxilla': "The maxilla is your upper jaw. It holds your upper teeth and forms most of the roof of your mouth.",
+  'Foramen Magnum': "The foramen magnum is a large hole at the base of your skull, where the spinal cord enters the brain.",
+};
+
+// === INTRO ARROWS + BONE NOTE ===
+const introEls = document.querySelectorAll('.intro');
+const introLeft = document.getElementById('introLeft');
+const boneNote = document.getElementById('boneNote');
+const boneNoteRegion = document.getElementById('boneNoteRegion');
+const boneNoteName = document.getElementById('boneNoteName');
+const boneNoteDesc = document.getElementById('boneNoteDesc');
+
+function showIntro(){ introEls.forEach(el => el.classList.add('show')); }
+function hideIntro(){ introEls.forEach(el => el.classList.remove('show')); }
+function hideIntroLeft(){ introLeft.classList.remove('show'); }
+
+function showBoneNote(name, region){
+  const desc = BONE_DESC[name] || (name + " is part of the human skeleton.");
+  boneNoteRegion.textContent = region ? region + ' region' : 'Anatomy';
+  boneNoteName.textContent = name;
+  boneNoteDesc.textContent = desc;
+  boneNote.classList.add('show');
+  hideIntro();
+}
+function hideBoneNote(){ boneNote.classList.remove('show'); }
+
+document.getElementById('boneNoteClose').addEventListener('click', ()=>{
+  hideBoneNote();
+  clearFocus(true);
+});
+
+// Hide intros on first click anywhere - either a specimen or a numbered bone.
+document.addEventListener('click', ()=> hideIntro(), { once: true });
+
 // Init
-updatePanels('female');
-load('female');
+updatePanels('male');
+load('male').then(()=>{
+  setTimeout(showIntro, 600);
+  setTimeout(hideIntro, 12000);
+});
 </script>
 </body>
 </html>
